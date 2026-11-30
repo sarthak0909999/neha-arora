@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/*
+ * NEHA ARORA — THE ATELIER · design tokens.
+ * Six palette tokens, two type tokens, one easing token.
+ * Deep charcoal on warm ivory is the AA-safe primary pair; gold is accent-only.
+ */
+
+@theme {
+  --color-ivory: #f5f1e9;
+  --color-champagne: #e8ddcd;
+  --color-beige: #d6c5af;
+  --color-gold: #ad9470;
+  --color-charcoal: #25231f;
+  --color-pure: #ffffff;
+
+  --font-display: "Cormorant Garamond", serif;
+  --font-sans: "Jost", sans-serif;
+
+  --ease-thread: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-mat: 0 8px 32px rgb(37 35 31 / 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto; /* smooth scrolling is Lenis-driven, not CSS */
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    overscroll-behavior-y: none;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-charcoal);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 4px;
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    text-wrap: balance;
+  }
+
+  /*
+   * One warm grade across every editorial photograph — the brief requires
+   * consistent colour grading. Pulls the licensed demo imagery toward the
+   * ivory/champagne palette. Remove (or adjust) when the client's own
+   * photography lands in src/config/images.ts.
+   */
+  img {
+    filter: saturate(0.86) sepia(0.1) contrast(1.05) brightness(1.02);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: var(--font-sans);
+    border-radius: 0;
+  }
+
+  /* Slim, quiet scrollbar — 1px beige rail. */
+  ::-webkit-scrollbar {
+    width: 3px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-beige);
+  }
+  ::-webkit-scrollbar-track {
+    background-color: var(--color-ivory);
+  }
+}
+
+@layer components {
+  /*
+   * The Stitch — the structural thread of the page.
+   * Fixed to the left margin, 1px, beige. GSAP draws it via scaleY as the
+   * operator scrolls (see useThreadLine). reduced-motion + touch: static rail.
+   */
+  .stitch {
+    position: fixed;
+    left: max(4vw, 20px);
+    top: 0;
+    width: 1px;
+    height: 100vh;
+    background-color: var(--color-beige);
+    transform-origin: top;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  /*
+   * Thread cursor — native pointer stays visible; a dot plus a trailing
+   * thread follow at slightly different rates. rAF loop parks when settled.
+   * pointer:fine only; see ThreadCursor.tsx.
+   */
+  .cursor-dot,
+  .cursor-thread {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform;
+    opacity: 0;
+  }
+  .cursor-dot {
+    width: 5px;
+    height: 5px;
+    background-color: var(--color-charcoal);
+  }
+  .cursor-thread {
+    width: 1px;
+    height: 22px;
+    background-color: var(--color-beige);
+    transform-origin: top center;
+  }
+  .cursor-dot[data-dark="true"],
+  .cursor-thread[data-dark="true"] {
+    background-color: var(--color-ivory);
+  }
+  .cursor-thread[data-knot="true"] {
+    background-color: var(--color-gold);
+    height: 34px;
+  }
+
+  /* Chapter image hover: the second frame lifts in behind a champagne wash. */
+  .chapter-frame img {
+    transition: transform 0.9s var(--ease-thread), opacity 0.6s var(--ease-thread);
+  }
+  .chapter-frame:hover img {
+    transform: scale(1.035);
+  }
+
+  /* Form fields — hairline underline, gold focus. */
+  .field {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-beige);
+    padding: 0.65rem 0;
+    width: 100%;
+    color: var(--color-charcoal);
+    transition: border-color 0.3s var(--ease-thread);
+  }
+  .field::placeholder {
+    color: rgb(37 35 31 / 0.4);
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--color-gold);
+  }
+  .field-dark {
+    border-bottom-color: rgb(245 241 233 / 0.35);
+    color: var(--color-ivory);
+  }
+  .field-dark::placeholder {
+    color: rgb(245 241 233 / 0.45);
+  }
+  select.field-dark option {
+    background-color: var(--color-charcoal);
+    color: var(--color-ivory);
+  }
+}
+
+/* Lenis required CSS (v1.x) — smooth scroll must not fight CSS scrolling. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
